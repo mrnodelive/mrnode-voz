@@ -1,0 +1,242 @@
+MRnode voz - Módulo 1: censura de palabras + cámara sincronizada
+=================================================================
+
+QUÉ HACE
+  Escucha tu micrófono real, reconoce lo que dices (sin internet) y reemplaza por un
+  pitido las palabras o frases de tu lista. El resultado sale por un micrófono virtual,
+  que es el que eliges en OBS, Discord o la plataforma de transmisión.
+  Además puede sacar tu cámara por una cámara virtual propia, con EL MISMO retraso que
+  el audio, para que la imagen y la voz lleguen juntas.
+
+PYTHON
+  Los .bat usan Python 3.13 (o 3.12 si no está la 3.13), aunque tengas instalada otra
+  versión más nueva. Si no tienes la 3.13, instálala con:  py install 3.13
+
+PASOS (solo la primera vez)
+  1. Instala el cable de audio virtual (gratis):  https://vb-audio.com/Cable/
+     Descarga, descomprime, abre "VBCABLE_Setup_x64.exe" como administrador y reinicia el PC.
+  2. Doble clic en INSTALAR.bat  (instala las librerías de voz y audio, y también las de cámara y
+     subtítulos; estas dos últimas son opcionales: si fallan, el filtro de voz funciona igual).
+  3. Doble clic en EJECUTAR.bat  (abre MRnode voz).
+  4. En la aplicación, pulsa "Descargar modelo (39 MB)" y espera a que diga "listo".
+  5. Solo si vas a usar la cámara: instala la cámara virtual (ver CÁMARA más abajo).
+
+USO DEL FILTRO
+  - Micrófono: tu micrófono real.
+  - Salida virtual: "CABLE Input (VB-Audio Virtual Cable)". Se elige sola si ya está instalado.
+  - Escribe palabras separadas por coma y pulsa Agregar. Si pones espacios dentro de una
+    entrada es una FRASE: "hijo de puta" se tapa entera y no tapa "hijo" ni "de" sueltos.
+  - Pulsa ACTIVAR FILTRO.
+  - En OBS / Discord / la app de transmisión elige como MICRÓFONO:
+        "CABLE Output (VB-Audio Virtual Cable)"
+  - Para comprobar la salida sin hablar, usa el botón "Probar salida".
+  - La lista, el retraso y el resto de ajustes se guardan solos.
+
+CÁMARA (misma ventana, debajo de los ajustes de audio)
+  La cámara usa su propia cámara virtual, "Unity Video Capture". NO usa la de OBS.
+  Instalación (una sola vez):
+    1. Descarga Unity Capture: github.com/schellingb/UnityCapture (botón Code > Download ZIP).
+    2. Descomprime en una carpeta donde se quede (no la muevas después).
+    3. Dentro, en la carpeta "Install", doble clic en Install.bat (si falla, clic derecho >
+       ejecutar como administrador).
+  Uso:
+    1. Marca "Usar la cámara junto con el filtro" y elige tu cámara ("↻ Buscar cámaras").
+    2. Pulsa ACTIVAR FILTRO: arranca audio y cámara con el mismo retraso.
+    3. En OBS: Fuentes > + > Dispositivo de captura de video > elige "Unity Video Capture".
+    4. Si ves la imagen antes o después que la voz, mueve el "Ajuste fino" (ms) hasta que
+       coincidan. Positivo = la imagen llega más tarde. Cada cámara y cada micrófono tienen
+       su propia latencia, por eso hace falta ajustarlo una vez con una grabación de prueba.
+  Notas:
+    - Si OBS u otro programa ya está usando tu cámara real, aquí puede no aparecer: ciérrala
+      allá y pulsa "Buscar cámaras". Ahora OBS debe usar "Unity Video Capture", no la cámara real.
+    - Si la cámara falla, el filtro de voz sigue funcionando y la app te explica qué pasó.
+    - La librería que envía el video (pyvirtualcam) tiene licencia GPL. Si compartes la
+      aplicación con otras personas, hay que respetar esa licencia (por ejemplo, publicar el
+      código). Lo resolvemos antes de compartirla.
+
+IDIOMAS DE VOZ
+  - Arriba del todo eliges el idioma que HABLAS: Español, English, Français, Português,
+    Deutsch, 한국어 (coreano) o 中文 (chino).
+  - Cada idioma necesita su propio modelo de voz (31 a 82 MB). Al elegir uno que no tienes, el
+    botón de abajo dice "Descargar modelo": se baja una sola vez y después funciona sin internet.
+  - El idioma no se puede cambiar con el filtro activo. Detén el filtro, cambia y vuelve a activar.
+  - Tu lista de palabras sirve para cualquier idioma: puedes escribir palabras en inglés, coreano o
+    chino junto con las de español. En chino y coreano se busca sin importar cómo el reconocedor
+    corte las palabras. La coincidencia "Parecida" está pensada para el español; en otros idiomas
+    funciona sobre todo como "Exacta".
+  - Los modelos pequeños de coreano y chino son menos precisos que los de español o inglés.
+
+SUBTÍTULOS EN LA IMAGEN (necesitan la cámara activa)
+  - Marca "Mostrar subtítulos" y elige en qué idioma quieres leerlos. Ejemplos:
+      Hablas Español y eliges "English"  -> subtítulos en inglés.
+      Hablas English y eliges "Español"  -> subtítulos en español.
+      Eliges el mismo idioma que hablas  -> solo escribe lo que dices (sin traducir).
+  - Posición: Abajo o Arriba. Letra: Pequeña o Mediana.
+  - Para traducir hay que descargar la traducción de ese par de idiomas (unos 100 MB, una sola vez,
+    luego funciona sin internet). Si el par no existe directo, se traduce pasando por inglés y se
+    descargan dos paquetes. El botón "Descargar traducción" aparece cuando falta.
+  - Los subtítulos salen dentro de la imagen de "Unity Video Capture", con el mismo retraso que el
+    audio, así aparecen cuando se te ve hablar. Salen al terminar cada frase (casi un segundo después).
+  - Las palabras o frases de tu lista salen como *** en el subtítulo, y también si coinciden con tu
+    lista en el idioma de destino. Ojo: al traducir, el *** puede quedar raro dentro de la frase, y
+    una grosería que la traducción invente por su cuenta no está en tu lista. Para estar seguro,
+    revisa los subtítulos en el registro ("subtítulo: ...") antes de transmitir.
+  - Solo se subtitula lo que dices tú, no lo que dicen otras personas.
+
+AJUSTES DE AUDIO
+  - Retraso (0.6 a 2.0 s): tiempo que se retiene tu voz (y tu imagen) para poder taparla.
+    Más retraso = más seguridad de que la palabra no se escape. Empieza en 1.5 s.
+  - Sonido: Pitido o Silencio.
+  - Coincidencia:
+      Exacta   = solo la palabra tal cual.
+      Parecida = también lo que suena igual o casi igual (b/v, c/k/s, h muda, plurales y
+                 pequeñas diferencias en palabras largas). Es lo recomendado.
+      Raíz     = tapa toda palabra que empiece como lo escrito ("mierd" -> mierda, mierdas...).
+                 Con raíces cortas cuida no tapar palabras buenas.
+  - Modo sensible: el reconocedor vigila SOLO tus palabras. Detecta más, pero también puede
+    tapar sonidos parecidos que no eran la palabra. Se aplica al activar el filtro.
+
+SI UNA PALABRA NO SE DETECTA
+  El reconocedor solo puede escribir palabras que conoce su vocabulario. Jerga o palabras
+  muy locales (por ejemplo "joto", "piro") pueden no estar. Qué hacer:
+    1. Deja marcado "Mostrar en el registro lo que escucha" y activa el filtro.
+    2. Di la palabra varias veces y mira en el registro cómo la escribe ("oyó: ...").
+    3. Agrega a la lista esa forma que escribe el reconocedor (y la tuya también).
+  Al activar el filtro la app te avisa con un "⚠" si alguna palabra de tu lista no existe
+  en el vocabulario del modelo.
+  Además, si Vosk confirma la palabra tarde, al cerrar la frase todavía intenta tapar lo que
+  siga en el retraso (aparece como "[al cerrar la frase]"). Con más retraso se tapa más.
+
+TECLAS
+  F11 = pantalla completa.  Esc = salir de pantalla completa.
+
+LÍMITES CONOCIDOS DE ESTA VERSIÓN
+  - Es un reconocedor en vivo: a veces la primera sílaba de una palabra muy rápida puede
+    escaparse. El contador "Se escaparon" te lo indica; si sube, aumenta el retraso.
+  - Se tapa también un poco de lo que está justo antes/después de la palabra. Es normal.
+  - Si el reloj de tu micrófono y el del cable no coinciden, cada varios minutos puede
+    oírse un clic muy corto cuando se vuelven a alinear.
+  - La cámara y el cable se instalan aparte (aún no hay instalador único).
+
+COMPROBAR QUE EL NÚCLEO FUNCIONA
+  Doble clic en PROBAR_NUCLEO.bat. Debe terminar con "TODO BIEN".
+
+ARCHIVOS
+  core.py     lógica de censura (retraso, pitido, detección)
+  engine.py   micrófono, Vosk y salida de audio
+  camera.py   cámara real -> retraso -> cámara virtual
+  subtitles.py  dibuja los subtítulos y los programa en la cámara
+  translate.py  traducción de los subtítulos (Argos Translate)
+  gui.py      ventana con los tres módulos (estilo MRnode)
+  config.py   guarda tus ajustes en %APPDATA%\MRnodeVoz
+
+
+SUBTÍTULOS EN ENLACE LOCAL (NUEVO)
+-----------------------------------
+Marca «Enlace local para OBS». Aparece un enlace (http://127.0.0.1:8765/subs.html). Pulsa Copiar.
+En OBS: Fuentes > + > Navegador > pega el enlace, ancho 1280 y alto 720. El fondo es transparente
+y el texto sale con el mismo retraso que la cámara. Puedes usarlo con o sin la cámara activa.
+Solo funciona en tu propio computador (127.0.0.1).
+
+
+INSTALAR LA CÁMARA Y EL MICRÓFONO VIRTUALES (NUEVO)
+------------------------------------------------
+Hay DOS instaladores, cada uno hace una cosa:
+  INSTALAR.bat          -> instala las librerías de Python (voz, cámara, subtítulos).
+  INSTALAR_DRIVERS.bat  -> instala la cámara virtual (Unity Capture, viene dentro de este zip)
+                           y el micrófono virtual (VB-CABLE, lo descarga de vb-audio.com).
+                           Pide permisos de administrador una vez. Reinicia si Windows lo pide.
+DESINSTALAR_DRIVERS.bat quita la cámara virtual.
+Licencias: Unity Capture es MIT (componentes\UnityCapture\LICENCIA-UnityCapture-MIT.txt).
+VB-CABLE es de VB-Audio (donationware): por eso se descarga de su página y no va dentro del zip.
+
+
+PRECISIÓN DE LA VOZ E IDIOMAS (NUEVO)
+------------------------------------
+«Precisión» = Alta usa el modelo GRANDE de Vosk (en español: 7,5 % de error contra 16 % del pequeño).
+Pesa 1-2 GB y usa unos 4 GB de RAM. Se descarga con el botón verde. Si no está, se usa el pequeño.
+El modo sensible (vigilar solo tus palabras) puede no funcionar con modelos grandes; se avisa en el registro.
+Idiomas: español, English, français, português, deutsch, italiano, русский, 日本語, 한국어, 中文,
+nederlands, türkçe, polski, हिन्दी, українська, català. Alemán suizo no existe en Vosk ni en Argos.
+Si una traducción falla, el detalle queda en %APPDATA%\MRnodeVoz\errores.log (mándamelo).
+
+
+CENSURAR TAMBIÉN LO QUE RECIBES: LLAMADAS DE DISCORD (NUEVO, OPCIONAL)
+----------------------------------------------------------------
+Sirve para tapar con pitido las groserías que digan OTRAS personas en una llamada.
+Hace falta un 2.º cable virtual (INSTALAR_DRIVERS.bat te ofrece instalar CABLE-A).
+1) En Discord > Ajustes de voz > Dispositivo de salida: CABLE-A Input.
+2) En MRnode voz > «Audio que recibes»: marca la casilla, «Llamada» = CABLE-A Output,
+   «Tus audífonos» = tus audífonos o parlantes reales. Elige un retraso (1 s suele bastar).
+3) Activa el filtro. Oirás a los demás con ese retraso y sus groserías con pitido.
+Usa la misma lista de palabras e idioma. No uses la misma salida virtual de tu voz (haría eco).
+Cada canal reconoce voz por su cuenta: con el modelo grande se gasta más CPU. Si va justo, usa Rápida.
+
+
+RETRASO HASTA 4 SEGUNDOS
+------------------------
+El retraso (voz y llamadas) ahora llega a 4 s. Más retraso da más tiempo para reconocer la palabra
+antes de que suene, y la cámara y los subtítulos se atrasan lo mismo. Si el registro dice «el equipo va
+justo», eso es falta de procesador: baja la Precisión a Rápida; más retraso no lo arregla.
+
+
+CAMBIOS DE ESTA VERSIÓN
+----------------------
+- Pitido exacto: ahora usa los tiempos reales de cada palabra que da Vosk (antes tapaba donde la
+  «oía», que es medio segundo después de decirla). Si tu Vosk no los entrega, usa una estimación más
+  larga para no dejar escapar nada. Con retraso de 1.5 s o más funciona bien.
+- Se quitó la vista previa de la cámara (gastaba procesador) y los subtítulos dentro de la imagen.
+  Los subtítulos salen solo por el enlace local para OBS.
+- Audio del escritorio (opcional): marca «Mezclar el audio del escritorio con mi voz». Todo lo que suena
+  en la salida predeterminada de Windows sale junto con tu voz por el micrófono virtual, con el mismo
+  retraso. No se censura. Necesita la librería PyAudioWPatch (la instala INSTALAR.bat).
+  La salida predeterminada de Windows NO puede ser el cable virtual (haría eco).
+
+
+ÚLTIMOS CAMBIOS
+---------------
+- Se quitó «Audio que recibes»: con «Mezclar el audio del escritorio» ya sale todo lo que suena (Discord,
+  videos, juegos) junto con tu voz por el micrófono virtual. Viene apagado.
+- Subtítulos: solo enlace local para OBS (copia el enlace con el botón rojo). La posición y el tamaño
+  se ajustan en OBS.
+- Botón «Modelos e idiomas descargados…»: lista modelos de voz y traducciones con su tamaño; permite
+  descargar, eliminar y reinstalar cada uno.
+- «Probar salida» suena también en tus altavoces (el cable virtual no se oye solo).
+- Para que el pitido llegue a tiempo: Precisión «Rápida» + Modo sensible + retraso de 2 s o más. El modelo
+  grande confirma las palabras más tarde y casi siempre se escapan. Si tenías una versión anterior, esto se
+  ajusta solo la primera vez que abres esta.
+
+- «Adelantar pitido» (0-800 ms): si el pitido empieza tarde en frases largas, súbelo. Se aplica al instante.
+- Traducción: el texto se prepara antes de traducir (mayúscula inicial y punto final), porque Vosk lo entrega
+  en minúsculas y sin puntos y los traductores lo entienden mal. El registro muestra el original junto al subtítulo.
+
+NUEVO DISEÑO
+------------
+- Solo negro, blanco y rojo; letras claras; deslizadores y barras rojas.
+- La ventana abre en un tamaño moderado y no se puede achicar por debajo de 480 x 540; si el contenido no
+  cabe, aparece la barra de desplazamiento y los textos se reacomodan al ancho.
+- Valores iniciales: retraso 4 s y «Adelantar pitido» 0 ms.
+- Traducción: si el traductor devuelve texto roto (sílabas repetidas, «@@»), no se muestra y el registro
+  explica qué hacer: eliminar y reinstalar ese par en «Modelos e idiomas descargados» o ejecutar
+  py -3.13 -m pip install -U argostranslate.
+
+SIN TRADUCCIÓN, ARRANQUE RÁPIDO Y EXPORTAR PALABRAS
+----------------------------------------------
+- Se quitó la traducción. Los subtítulos salen en el idioma que hablas (el idioma elegido arriba) y
+  solo por el enlace local para OBS. Ya no se necesita la librería argostranslate.
+- «Activar filtro» ya no congela la ventana: muestra «Iniciando…» mientras carga. Además, el modelo de
+  voz se precarga en segundo plano al abrir la app, así que activar es casi instantáneo (la primera vez
+  tras abrir, o si cambias de idioma, puede tardar unos segundos mientras termina de cargar).
+- Botón «Exportar»: guarda tu lista en un .txt con instrucciones del formato (una palabra o frase por
+  línea, # = comentario). «Importar» lee ese mismo formato, así que puedes editarlo a mano.
+
+
+INSTALADOR .EXE
+---------------
+1) Instala Inno Setup 6 (gratis): https://jrsoftware.org/isdl.php
+2) Doble clic en CONSTRUIR_INSTALADOR.bat (necesita internet y Python 3.13).
+3) Al terminar queda salida\MRnode-voz-instalador.exe: ese es el unico archivo que compartes.
+   Quien lo abra no necesita Python: instala el programa, el acceso directo, la camara virtual
+   (Unity Capture) y el microfono virtual (VB-CABLE, descargado de vb-audio.com).
+Los modelos de voz se siguen descargando desde la app, y las palabras/configuracion
+se guardan en %APPDATA%\MRnode voz (no se pierden al actualizar).

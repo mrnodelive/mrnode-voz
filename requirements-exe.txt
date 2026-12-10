@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-subtitulos.txt
+-r requirements-escritorio.txt
+pyinstaller>=6.6
