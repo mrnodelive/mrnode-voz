@@ -1,0 +1,73 @@
+name: Construir instalador .exe
+
+on:
+  workflow_dispatch:        # botón "Run workflow" en la pestaña Actions
+  push:
+    tags: ["v*"]            # al crear una etiqueta v1.0, v1.1... también publica un Release
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ubicar la carpeta de la app
+        shell: pwsh
+        run: |
+          if (Test-Path "mrnode_voz/main.py") { $d = "mrnode_voz" } else { $d = "." }
+          "APP_DIR=$d" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar librerías
+        shell: pwsh
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-subtitulos.txt
+          python -m pip install pyinstaller
+          # Opcional: si no hay versión para esta Python, el programa funciona igual sin el audio del escritorio
+          python -m pip install -r requirements-escritorio.txt
+          if ($LASTEXITCODE -ne 0) { Write-Host "Audio del escritorio no disponible"; $global:LASTEXITCODE = 0 }
+
+      - name: Crear el programa con PyInstaller
+        shell: pwsh
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --name "MRnode voz" `
+            --icon recursos/logo.ico `
+            --add-data "recursos;recursos" `
+            --collect-all vosk --collect-all sounddevice --collect-all pyvirtualcam `
+            --collect-submodules cv2 --hidden-import pyaudiowpatch --hidden-import PIL `
+            main.py
+
+      - name: Instalar Inno Setup si falta
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+
+      - name: Crear el instalador
+        shell: pwsh
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" instalador/MRnode-voz.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Guardar el instalador (descargable desde Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRnode-voz-instalador
+          path: ${{ env.APP_DIR }}/salida/MRnode-voz-instalador.exe
+
+      - name: Publicar en Releases (solo con etiqueta)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.APP_DIR }}/salida/MRnode-voz-instalador.exe
