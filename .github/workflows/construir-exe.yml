@@ -30,6 +30,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          python -m pip install -r requirements-camara.txt
           python -m pip install -r requirements-subtitulos.txt
           python -m pip install pyinstaller
           # Opcional: si no hay versión para esta Python, el programa funciona igual sin el audio del escritorio
@@ -44,7 +45,7 @@ jobs:
             --icon recursos/logo.ico `
             --add-data "recursos;recursos" `
             --collect-all vosk --collect-all sounddevice --collect-all pyvirtualcam `
-            --collect-submodules cv2 --hidden-import pyaudiowpatch --hidden-import PIL `
+            --collect-all cv2 --hidden-import pyaudiowpatch --hidden-import PIL `
             main.py
 
       - name: Instalar Inno Setup si falta
