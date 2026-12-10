@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="mrnode_voz/recursos/logo.png" alt="MRnode voz" width="160">
+  <img src="recursos/logo.png" alt="MRnode voz" width="160">
 </p>
 
 <h1 align="center">MRnode voz</h1>
